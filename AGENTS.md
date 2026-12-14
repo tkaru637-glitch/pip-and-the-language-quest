@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Learner progress lives in localStorage via src/lib/progress.ts (useSyncExternalStore); no backend yet, by design of the first build.
+- Lesson/book content is static data in src/lib/content.ts; scoring rules are pure functions in progress.ts, tested in src/test/progress.test.ts.
+- Speech (Pip voice, mic) and sounds go through src/lib/speech.ts; browser APIs only inside handlers/effects for SSR safety.
+- Dark mode = `.dark` class on <html>, set by SiteShell (system default, user override in localStorage "aw-theme").
