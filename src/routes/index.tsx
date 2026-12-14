@@ -6,6 +6,8 @@ import { Pip } from "@/components/Pip";
 import { BOOKS, TAGLINE } from "@/lib/content";
 import { say } from "@/lib/speech";
 
+const HOME_BOOKS = ["https://rzp.io/rzp/EnglishChallenge", "https://rzp.io/rzp/koreanChallenge", "https://rzp.io/rzp/FfmMXHxd", "https://rzp.io/rzp/AnimeWonderlands"];
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -49,7 +51,7 @@ function Index() {
       </svg>
       <h2 className="mb-2 mt-6 text-2xl">Digital ebooks</h2>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-3.5">
-        {BOOKS.slice(0, 3).map((b) => <BookCard key={b.url} book={b} />)}
+        {BOOKS.filter((b) => HOME_BOOKS.includes(b.url)).map((b) => <BookCard key={b.url} book={b} />)}
       </div>
     </>
   );

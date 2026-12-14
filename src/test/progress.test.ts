@@ -34,3 +34,14 @@ describe("progress rules", () => {
     expect(soundsLike("hello", "Thank you very much")).toBe(false);
   });
 });
+
+import { mergeProgress } from "@/lib/progress";
+describe("account sync merge", () => {
+  it("keeps the best of this device and the account", () => {
+    const local = { ...base, xp: 40, streak: 1, stars: { "0": 3, "1": 1 }, last: "Fri Jan 02 2026" };
+    const m = mergeProgress(local, { xp: 25, streak: 3, stars: { "1": 2, "2": 1 }, last: "Thu Jan 01 2026" });
+    expect(m.xp).toBe(40); expect(m.streak).toBe(3);
+    expect(m.stars).toEqual({ "0": 3, "1": 2, "2": 1 });
+    expect(m.last).toBe("Fri Jan 02 2026");
+  });
+});

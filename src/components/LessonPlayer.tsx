@@ -129,7 +129,7 @@ export function LessonPlayer({ level, onClose, onStart }: { level: number; onClo
                 <div className="card-soft p-4 text-center text-2xl font-black">{c.s}</div>
                 <div className="mt-3.5 flex flex-wrap gap-2.5">
                   <button type="button" className="btn3d alt" disabled={!!answer}
-                    onClick={() => { setBubble("Listening… speak now."); listen((t) => reply(soundsLike(t, c.s), c.s), () => setBubble("I can’t hear you here. Tap “Can’t speak now” to skip.")); }}>🎤 Tap and speak</button>
+                    onClick={() => { setBubble("Listening… speak now."); listen((t) => reply(soundsLike(t, c.s), c.s), () => setBubble("I didn’t hear you. Tap the mic to try again, or “Can’t speak now” to continue.")); }}>🎤 Tap and speak</button>
                   <button type="button" className="btn3d ghost" disabled={!!answer} onClick={() => setI((x) => x + 1)}>Can’t speak now</button>
                 </div>
               </>

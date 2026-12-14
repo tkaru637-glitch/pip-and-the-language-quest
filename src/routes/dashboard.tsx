@@ -45,7 +45,7 @@ function Dashboard() {
           <button type="button" className="btn3d ghost" onClick={() => setConfirm(true)}>Reset my progress</button>
         )}
       </div>
-      <p className="mt-3 text-sm text-muted-foreground">Progress is saved on this device only. Accounts and cloud saving come with the full build.</p>
+      <p className="mt-3 text-sm text-muted-foreground">Progress is saved on this device. Sign in with Google to keep your stars, XP and unlocked levels on every device.</p>
     </>
   );
 }

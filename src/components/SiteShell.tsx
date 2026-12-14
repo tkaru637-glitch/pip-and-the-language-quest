@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import logo from "@/assets/anime-wonderlands-logo.jpg.asset.json";
 import { TAGLINE } from "@/lib/content";
+import { AccountButton } from "./AccountSync";
 
 const NAV = [
   { to: "/", label: "Home" },
@@ -63,9 +64,12 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <img src={logo.url} alt="Anime Wonderlands logo" width={44} height={44} className="h-11 w-11 shrink-0 rounded-full border-2 object-cover" style={{ borderColor: "var(--gold)" }} />
             <span className="title-gradient truncate text-xl font-black">Anime Wonderlands</span>
           </Link>
+          <div className="flex shrink-0 items-center gap-2">
+          <AccountButton />
           <button type="button" onClick={cycle} className="btn3d ghost shrink-0" style={{ padding: "8px 12px" }} aria-label={`Theme: ${theme}. Change theme`}>
             {icon}
           </button>
+          </div>
         </div>
         <nav aria-label="Main" className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-2.5 pb-2">
           {NAV.map((n) => (

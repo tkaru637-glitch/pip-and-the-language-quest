@@ -22,7 +22,7 @@ export function say(text: string, lang = "en-IN", cb?: () => void) {
   ts.speak(u);
 }
 
-type SR = { lang: string; onresult: (e: { results: { 0: { 0: { transcript: string } } } }) => void; onerror: (e: { error: string }) => void; start: () => void };
+type SR = { lang: string; onend: () => void; stop: () => void; onresult: (e: { results: { 0: { 0: { transcript: string } } } }) => void; onerror: (e: { error: string }) => void; start: () => void };
 export function canListen() {
   const w = window as unknown as Record<string, unknown>;
   return Boolean(w["SpeechRecognition"] ?? w["webkitSpeechRecognition"]);
@@ -31,7 +31,19 @@ export function listen(ok: (t: string) => void, no: (e: string) => void) {
   const w = window as unknown as Record<string, (new () => SR) | undefined>;
   const C = w["SpeechRecognition"] ?? w["webkitSpeechRecognition"];
   if (!C) { no("none"); return; }
-  try { window.speechSynthesis?.cancel(); const r = new C(); r.lang = "en-IN"; r.onresult = (e) => ok(e.results[0][0].transcript); r.onerror = (e) => no(e.error); r.start(); } catch { no("err"); }
+  let settled = false;
+  const finish = (fn: () => void) => { if (settled) return; settled = true; clearTimeout(timer); fn(); };
+  // Some browsers end recognition with no result and no error; never leave the learner waiting.
+  const timer = setTimeout(() => finish(() => no("timeout")), 8000);
+  try {
+    window.speechSynthesis?.cancel();
+    const r = new C();
+    r.lang = "en-IN";
+    r.onresult = (e) => finish(() => ok(e.results[0][0].transcript));
+    r.onerror = (e) => finish(() => no(e.error));
+    r.onend = () => finish(() => no("nomatch"));
+    r.start();
+  } catch { finish(() => no("err")); }
 }
 
 const words = (s: string) => s.toLowerCase().replace(/[^a-z\s]/g, "").split(/\s+/).filter(Boolean);

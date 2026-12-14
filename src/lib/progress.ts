@@ -22,6 +22,18 @@ export function setProgress(fn: (p: Progress) => Progress) {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
   listeners.forEach((l) => l());
 }
+export function subscribeProgress(l: () => void) { listeners.add(l); return () => { listeners.delete(l); }; }
+
+/** Combine progress from this device and the account: best stars per level, highest XP and streak, latest play day. */
+export function mergeProgress(local: Progress, remote: Pick<Progress, "xp" | "streak" | "last" | "stars"> & { name?: string | null }): Progress {
+  const stars: Record<string, number> = { ...local.stars };
+  for (const [k, v] of Object.entries(remote.stars)) stars[k] = Math.max(stars[k] ?? 0, v);
+  const lt = local.last ? Date.parse(local.last) : 0, rt = remote.last ? Date.parse(remote.last) : 0;
+  const name = local.name ?? remote.name ?? undefined;
+  const base = { ...local, xp: Math.max(local.xp, remote.xp), streak: Math.max(local.streak, remote.streak), last: rt > lt ? remote.last : local.last, stars };
+  return name ? { ...base, name } : base;
+}
+
 export function useProgress(): Progress {
   return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, getProgress, () => DEFAULT);
 }
