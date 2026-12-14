@@ -23,10 +23,12 @@ export function LessonPlayer({ level, onClose, onStart }: { level: number; onClo
   const [bubble, setBubble] = useState("");
   const [phase, setPhase] = useState<"play" | "win" | "lose">("play");
   const [result, setResult] = useState({ stars: 0, gain: 0 });
+  const [listening, setListening] = useState(false);
+  const turn = useRef(0); // bumps on every new question so late mic results are ignored
   const ref = useRef<HTMLDivElement>(null);
   const c = queue[i];
 
-  useEffect(() => { ref.current?.focus(); document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = ""; stopSpeech(); }; }, []);
+  useEffect(() => { ref.current?.focus(); document.body.style.overflow = "hidden"; return () => { turn.current++; document.body.style.overflow = ""; stopSpeech(); }; }, []);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
 
   const prompt = useMemo(() => {
@@ -37,6 +39,7 @@ export function LessonPlayer({ level, onClose, onStart }: { level: number; onClo
   }, [c]);
 
   useEffect(() => {
+    turn.current++; setListening(false);
     if (phase !== "play" || !c) return;
     setBubble(prompt.show); setPicked([]); setAnswer(null); say(prompt.speak);
   }, [i, phase]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -128,8 +131,15 @@ export function LessonPlayer({ level, onClose, onStart }: { level: number; onClo
                 <h2 className="mb-3 text-2xl">Say it out loud</h2>
                 <div className="card-soft p-4 text-center text-2xl font-black">{c.s}</div>
                 <div className="mt-3.5 flex flex-wrap gap-2.5">
-                  <button type="button" className="btn3d alt" disabled={!!answer}
-                    onClick={() => { setBubble("Listening… speak now."); listen((t) => reply(soundsLike(t, c.s), c.s), () => setBubble("I didn’t hear you. Tap the mic to try again, or “Can’t speak now” to continue.")); }}>🎤 Tap and speak</button>
+                  <button type="button" className="btn3d alt" disabled={!!answer || listening}
+                    onClick={() => {
+                      const my = turn.current;
+                      setListening(true); setBubble("Listening… speak now.");
+                      listen(
+                        (t) => { if (my !== turn.current) return; setListening(false); reply(soundsLike(t, c.s), c.s); },
+                        () => { if (my !== turn.current) return; setListening(false); setBubble("I didn’t hear you. Tap the mic to try again, or “Can’t speak now” to continue."); },
+                      );
+                    }}>{listening ? "🎤 Listening…" : "🎤 Tap and speak"}</button>
                   <button type="button" className="btn3d ghost" disabled={!!answer} onClick={() => setI((x) => x + 1)}>Can’t speak now</button>
                 </div>
               </>

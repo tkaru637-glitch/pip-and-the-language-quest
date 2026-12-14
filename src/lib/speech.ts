@@ -46,11 +46,31 @@ export function listen(ok: (t: string) => void, no: (e: string) => void) {
   } catch { finish(() => no("err")); }
 }
 
-const words = (s: string) => s.toLowerCase().replace(/[^a-z\s]/g, "").split(/\s+/).filter(Boolean);
-/** True when at least 70% of the target's words were heard. */
+const CONTRACTIONS: [RegExp, string][] = [
+  [/\bi'm\b/g, "i am"], [/\b(\w+)'re\b/g, "$1 are"], [/\b(\w+)'s\b/g, "$1 is"], [/\b(\w+)'ll\b/g, "$1 will"],
+  [/\b(\w+)'ve\b/g, "$1 have"], [/\bcan't\b/g, "can not"], [/\bwon't\b/g, "will not"], [/\b(\w+)n't\b/g, "$1 not"],
+];
+const words = (s: string) => {
+  let t = s.toLowerCase().replace(/[\u2018\u2019]/g, "'");
+  for (const [re, to] of CONTRACTIONS) t = t.replace(re, to);
+  return t.replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean);
+};
+/** Words of 4+ letters may differ by one letter (speech engines often misspell names, e.g. Riya → Ria). */
+function close(a: string, b: string) {
+  if (a === b) return true;
+  if (b.length < 4 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, d = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++d > 1) return false;
+    if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++; }
+  }
+  return d + (a.length - i) + (b.length - j) <= 1;
+}
+/** True when at least 70% of the target's words were heard (contractions expanded, small misspellings forgiven). */
 export function soundsLike(heard: string, target: string) {
   const x = words(heard), y = words(target);
-  return y.length > 0 && y.filter((w) => x.includes(w)).length / y.length >= 0.7;
+  return y.length > 0 && y.filter((w) => x.some((h) => close(h, w))).length / y.length >= 0.7;
 }
 export const normWords = words;
 

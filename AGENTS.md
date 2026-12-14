@@ -34,3 +34,4 @@ use the editor.
 - Lesson/book content is static data in src/lib/content.ts; scoring rules are pure functions in progress.ts, tested in src/test/progress.test.ts.
 - Speech (Pip voice, mic) and sounds go through src/lib/speech.ts; browser APIs only inside handlers/effects for SSR safety.
 - Dark mode = `.dark` class on <html>, set by SiteShell (system default, user override in localStorage "aw-theme").
+- Speaking answers pass via soundsLike in speech.ts (contractions expanded, 1-letter slips forgiven on 4+ letter words); late mic results are ignored per question in LessonPlayer. Why: speech engines write "I'm"/"Ria" and kept failing learners. Level answer keys are tested in src/test/levels.test.ts.
