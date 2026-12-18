@@ -30,10 +30,10 @@ export const LEVELS: Level[] = [
     M("Say this when leaving:", ["Goodbye", "Hello", "Welcome"], "जाते समय “Goodbye” कहते हैं।", "निघताना “Goodbye” म्हणतात."),
     SP("Good morning")] },
   { n: "My name", q: [
-    A("My name is Riya", "वाक्य का क्रम: My name is + नाम।", "वाक्यक्रम: My name is + नाव."),
     M("What is your ___?", ["name", "run", "blue"], "नाम पूछने के लिए “What is your name?”", "नाव विचारण्यासाठी “What is your name?”"),
     M("My name ___ Riya.", ["is", "are", "am"], "“My name” के साथ “is” आता है।", "“My name” सोबत “is” येते."),
-    A("I am happy", "“I am” का मतलब “मैं हूँ”।", "“I am” म्हणजे “मी आहे”."),
+    A("My name is Riya", "वाक्य का क्रम: My name is + नाम।", "वाक्यक्रम: My name is + नाव."),
+    M("Best answer to “What is your name?”", ["My name is Riya", "I am fine, thank you", "Good night"], "नाम पूछने पर “My name is …” कहते हैं।", "नाव विचारल्यावर “My name is …” म्हणतात."),
     SP("My name is Riya")] },
   { n: "Nice to meet you", q: [
     M("Nice to ___ you.", ["meet", "eat", "sleep"], "“Nice to meet you” यानी आपसे मिलकर खुशी हुई।", "“Nice to meet you” म्हणजे तुम्हाला भेटून आनंद झाला."),
@@ -54,6 +54,10 @@ export const LEVELS: Level[] = [
     M("“Where are you from?” asks about your…", ["place", "age", "food"], "यह आपकी जगह पूछता है।", "हे तुमची जागा विचारते."),
     SP("I am from India")] },
 ];
+
+/** Levels are shown one unit (5 levels) at a time. */
+export const UNIT_SIZE = 5;
+export const UNITS = ["Greetings and introductions"];
 
 export function shuffle<T>(a: T[]): T[] {
   return a.map((x) => [Math.random(), x] as const).sort((p, q) => p[0] - q[0]).map((x) => x[1]);

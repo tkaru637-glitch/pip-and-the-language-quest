@@ -43,6 +43,15 @@ export function starsFor(mistakes: number): number { return mistakes === 0 ? 3 :
 export function xpFor(stars: number): number { return 10 + stars * 5; }
 export function isUnlocked(p: Progress, level: number): boolean { return level === 0 || (p.stars[String(level - 1)] ?? 0) > 0; }
 
+/** The unit (group of `size` levels) to show: the first one that still has a level to pass, else the last. */
+export function activeUnit(p: Pick<Progress, "stars">, levels: number, size: number): number {
+  const units = Math.ceil(levels / size);
+  for (let u = 0; u < units; u++)
+    for (let k = u * size; k < Math.min(levels, (u + 1) * size); k++)
+      if (!((p.stars[String(k)] ?? 0) > 0)) return u;
+  return Math.max(0, units - 1);
+}
+
 /** Apply a passed level: add XP, keep best stars, update the daily streak. */
 export function applyWin(p: Progress, level: number, mistakes: number, now: Date): Progress {
   const st = starsFor(mistakes);

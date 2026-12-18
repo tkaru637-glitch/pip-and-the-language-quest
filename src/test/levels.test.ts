@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { LEVELS } from "@/lib/content";
-import { applyWin, isUnlocked, type Progress } from "@/lib/progress";
+import { LEVELS, UNITS, UNIT_SIZE } from "@/lib/content";
+import { activeUnit, applyWin, isUnlocked, type Progress } from "@/lib/progress";
 import { soundsLike } from "@/lib/speech";
 
 const base: Progress = { xp: 0, streak: 0, last: "", stars: {}, lang: "hi", mute: false, voice: true };
 
 describe("level answer keys", () => {
-  it("there are 5 levels with questions", () => {
-    expect(LEVELS).toHaveLength(5);
-    for (const l of LEVELS) expect(l.q.length).toBeGreaterThan(0);
+  it("every unit has 5 levels with 5 questions each", () => {
+    expect(LEVELS).toHaveLength(UNITS.length * UNIT_SIZE);
+    for (const l of LEVELS) expect(l.q).toHaveLength(5);
   });
   it("every multiple-choice question has one unique correct option (option 0)", () => {
     for (const l of LEVELS) for (const q of l.q) if (q.t === "mc") {
@@ -22,6 +22,7 @@ describe("level answer keys", () => {
       const bank = q.s.split(" ");
       expect(bank.join(" ")).toBe(q.s);
       expect(bank.every(Boolean)).toBe(true);
+      expect(new Set(bank).size).toBe(bank.length); // no repeated word, so only one order is right
     }
   });
   it("every speaking sentence accepts itself and rejects an unrelated phrase", () => {
@@ -48,6 +49,17 @@ describe("unlock chain", () => {
       if (k + 1 < LEVELS.length) expect(isUnlocked(p, k + 1)).toBe(false);
       p = applyWin(p, k, 5, new Date(2026, 0, 1)); // even many mistakes still pass with 1 star
     }
-    expect(Object.keys(p.stars)).toEqual(["0", "1", "2", "3", "4"]);
+    expect(Object.keys(p.stars)).toHaveLength(LEVELS.length);
+  });
+  it("only 5 levels show at a time: the next 5 appear after all of Levels 1–5 are passed", () => {
+    let p = base;
+    for (let k = 0; k < 5; k++) {
+      expect(activeUnit(p, 10, UNIT_SIZE)).toBe(0);
+      expect(isUnlocked(p, 5)).toBe(false);
+      p = applyWin(p, k, 0, new Date(2026, 0, 1));
+    }
+    expect(activeUnit(p, 10, UNIT_SIZE)).toBe(1);
+    expect(isUnlocked(p, 5)).toBe(true);
+    expect(isUnlocked(p, 6)).toBe(false);
   });
 });

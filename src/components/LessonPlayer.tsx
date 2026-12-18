@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { PipSvg } from "./Pip";
 import { LEVELS, shuffle, type Question } from "@/lib/content";
 import { applyWin, getProgress, setProgress, starsFor, useProgress, xpFor } from "@/lib/progress";
+import { useServerFn } from "@tanstack/react-start";
 import { badSound, beep, goodSound, listen, say, soundsLike, stopSpeech } from "@/lib/speech";
+import { checkEnglish } from "@/lib/tutor.functions";
 
 type Item = Question & { retry?: boolean; opts?: { t: string; ok: boolean }[]; bank?: { w: string; j: number }[] };
 const prep = (q: Question, retry = false): Item => ({
@@ -19,7 +21,9 @@ export function LessonPlayer({ level, onClose, onStart }: { level: number; onClo
   const [hearts, setHearts] = useState(5);
   const [miss, setMiss] = useState(0);
   const [picked, setPicked] = useState<{ w: string; j: number }[]>([]);
-  const [answer, setAnswer] = useState<{ ok: boolean; ans: string; chosen?: number } | null>(null);
+  const [answer, setAnswer] = useState<{ ok: boolean; ans: string; chosen?: number; said?: string } | null>(null);
+  const [why, setWhy] = useState<{ busy: boolean; tip?: string; tipLocal?: string }>({ busy: false });
+  const ask = useServerFn(checkEnglish);
   const [bubble, setBubble] = useState("");
   const [phase, setPhase] = useState<"play" | "win" | "lose">("play");
   const [result, setResult] = useState({ stars: 0, gain: 0 });
@@ -41,7 +45,7 @@ export function LessonPlayer({ level, onClose, onStart }: { level: number; onClo
   useEffect(() => {
     turn.current++; setListening(false);
     if (phase !== "play" || !c) return;
-    setBubble(prompt.show); setPicked([]); setAnswer(null); say(prompt.speak);
+    setBubble(prompt.show); setPicked([]); setAnswer(null); setWhy({ busy: false }); say(prompt.speak);
   }, [i, phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const win = () => {
@@ -56,7 +60,7 @@ export function LessonPlayer({ level, onClose, onStart }: { level: number; onClo
 
   useEffect(() => { if (phase === "play" && !c) win(); }, [c, phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const reply = (ok: boolean, ans: string, chosen?: number) => {
+  const reply = (ok: boolean, ans: string, chosen?: number, said?: string) => {
     if (!c || answer) return;
     const ex = p.lang === "hi" ? c.hi : c.mr;
     if (ok) goodSound();
@@ -64,11 +68,35 @@ export function LessonPlayer({ level, onClose, onStart }: { level: number; onClo
       badSound(); setHearts((h) => h - 1); setMiss((m) => m + 1);
       if (!c.retry) setQueue((q) => [...q, prep(c, true)]);
     }
-    setAnswer(chosen === undefined ? { ok, ans } : { ok, ans, chosen });
+    setAnswer({ ok, ans, ...(chosen === undefined ? {} : { chosen }), ...(said === undefined ? {} : { said }) });
     const n = p.name ? `, ${p.name}` : "";
     const m = ok ? `${PRAISE[Math.floor(Math.random() * PRAISE.length)]}${n}` : `Good try${n}. The answer is ${ans}.`;
     setBubble(m);
     say(m, "en-IN", () => say(ex, p.lang === "hi" ? "hi-IN" : "mr-IN"));
+  };
+  /** Speaking: if the simple check fails, Pip's AI helper double-checks what the mic heard before a heart is lost. */
+  const heard = async (t: string, target: string, my: number) => {
+    if (soundsLike(t, target)) { setListening(false); reply(true, target); return; }
+    setBubble(`I heard: “${t}”. Let me check…`);
+    let ok = false;
+    try { const r = await ask({ data: { mode: "speak", text: t.slice(0, 300), target, lang: p.lang } }); ok = !("error" in r) && r.ok; } catch { /* keep the simple result */ }
+    if (my !== turn.current) return;
+    setListening(false); reply(ok, target, undefined, t);
+  };
+  const explain = async () => {
+    if (!c || !answer || why.busy) return;
+    const my = turn.current;
+    setWhy({ busy: true });
+    const question = c.t === "mc" ? c.q : c.t === "ar" ? "Put the words in the right order to make a sentence." : `Say aloud: ${c.s}`;
+    const text = (answer.said ?? (c.t === "mc" ? c.opts?.[answer.chosen ?? -1]?.t : picked.map((x) => x.w).join(" ")) ?? "").slice(0, 300) || "(no answer)";
+    let tip = "Pip could not explain that just now. Please try again.", tipLocal = "";
+    try {
+      const r = await ask({ data: { mode: c.t === "sp" ? "speak" : "explain", text, target: answer.ans, question, lang: p.lang } });
+      if ("error" in r) tip = r.error; else { tip = r.tip; tipLocal = r.tipLocal; }
+    } catch { /* keep the fallback message */ }
+    if (my !== turn.current) return;
+    setWhy({ busy: false, tip, tipLocal });
+    say(tip, "en-IN", () => { if (tipLocal) say(tipLocal, p.lang === "hi" ? "hi-IN" : "mr-IN"); });
   };
   const out = answer && !answer.ok && hearts <= 0;
   const next = () => {
@@ -136,7 +164,7 @@ export function LessonPlayer({ level, onClose, onStart }: { level: number; onClo
                       const my = turn.current;
                       setListening(true); setBubble("Listening… speak now.");
                       listen(
-                        (t) => { if (my !== turn.current) return; setListening(false); reply(soundsLike(t, c.s), c.s); },
+                        (t) => { if (my !== turn.current) return; void heard(t, c.s, my); },
                         () => { if (my !== turn.current) return; setListening(false); setBubble("I didn’t hear you. Tap the mic to try again, or “Can’t speak now” to continue."); },
                       );
                     }}>{listening ? "🎤 Listening…" : "🎤 Tap and speak"}</button>
@@ -150,9 +178,14 @@ export function LessonPlayer({ level, onClose, onStart }: { level: number; onClo
               <div className="rounded-2xl p-3.5 font-bold" role="status"
                 style={{ color: answer.ok ? "var(--success)" : "var(--destructive)", background: `color-mix(in oklab, ${answer.ok ? "var(--success)" : "var(--destructive)"} 15%, var(--card))` }}>
                 {answer.ok ? "Great job!" : `Correct answer: ${answer.ans}`}
+                {!answer.ok && answer.said && <span className="mt-1 block font-semibold text-foreground">Pip heard: “{answer.said}”</span>}
                 <span className="mt-1 block font-semibold text-foreground">{p.lang === "hi" ? c.hi : c.mr}</span>
+                {why.tip && <span className="mt-2 block font-semibold text-foreground" data-testid="why-tip">🤖 {why.tip}{why.tipLocal && <span className="mt-1 block">{why.tipLocal}</span>}</span>}
               </div>
-              <div className="my-3"><button type="button" className="btn3d" autoFocus onClick={next}>{out ? "See result" : "Continue"}</button></div>
+              <div className="my-3 flex flex-wrap gap-2.5">
+                <button type="button" className="btn3d" autoFocus onClick={next}>{out ? "See result" : "Continue"}</button>
+                {!answer.ok && !why.tip && <button type="button" className="btn3d ghost" disabled={why.busy} onClick={() => void explain()}>{why.busy ? "Pip is thinking…" : "🤖 Ask Pip why"}</button>}
+              </div>
             </div>
           )}
         </>
