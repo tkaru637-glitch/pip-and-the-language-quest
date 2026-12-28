@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BooksRouteImport } from './routes/books'
+import { Route as ChallengeRouteImport } from './routes/challenge'
 import { Route as CoursesRouteImport } from './routes/courses'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as EbooksRouteImport } from './routes/ebooks'
@@ -24,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const BooksRoute = BooksRouteImport.update({
   id: '/books',
   path: '/books',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChallengeRoute = ChallengeRouteImport.update({
+  id: '/challenge',
+  path: '/challenge',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CoursesRoute = CoursesRouteImport.update({
@@ -50,6 +56,7 @@ const LearnRoute = LearnRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/books': typeof BooksRoute
+  '/challenge': typeof ChallengeRoute
   '/courses': typeof CoursesRoute
   '/dashboard': typeof DashboardRoute
   '/ebooks': typeof EbooksRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/books': typeof BooksRoute
+  '/challenge': typeof ChallengeRoute
   '/courses': typeof CoursesRoute
   '/dashboard': typeof DashboardRoute
   '/ebooks': typeof EbooksRoute
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/books': typeof BooksRoute
+  '/challenge': typeof ChallengeRoute
   '/courses': typeof CoursesRoute
   '/dashboard': typeof DashboardRoute
   '/ebooks': typeof EbooksRoute
@@ -74,13 +83,28 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/books' | '/courses' | '/dashboard' | '/ebooks' | '/learn'
+  fullPaths:
+    | '/'
+    | '/books'
+    | '/challenge'
+    | '/courses'
+    | '/dashboard'
+    | '/ebooks'
+    | '/learn'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/books' | '/courses' | '/dashboard' | '/ebooks' | '/learn'
+  to:
+    | '/'
+    | '/books'
+    | '/challenge'
+    | '/courses'
+    | '/dashboard'
+    | '/ebooks'
+    | '/learn'
   id:
     | '__root__'
     | '/'
     | '/books'
+    | '/challenge'
     | '/courses'
     | '/dashboard'
     | '/ebooks'
@@ -90,6 +114,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BooksRoute: typeof BooksRoute
+  ChallengeRoute: typeof ChallengeRoute
   CoursesRoute: typeof CoursesRoute
   DashboardRoute: typeof DashboardRoute
   EbooksRoute: typeof EbooksRoute
@@ -110,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/books'
       fullPath: '/books'
       preLoaderRoute: typeof BooksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/challenge': {
+      id: '/challenge'
+      path: '/challenge'
+      fullPath: '/challenge'
+      preLoaderRoute: typeof ChallengeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/courses': {
@@ -146,6 +178,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BooksRoute: BooksRoute,
+  ChallengeRoute: ChallengeRoute,
   CoursesRoute: CoursesRoute,
   DashboardRoute: DashboardRoute,
   EbooksRoute: EbooksRoute,

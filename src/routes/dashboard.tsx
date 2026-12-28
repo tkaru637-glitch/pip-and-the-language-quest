@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { LEVELS } from "@/lib/content";
 import { resetProgress, setProgress, useProgress } from "@/lib/progress";
@@ -45,6 +45,7 @@ function Dashboard() {
           <button type="button" className="btn3d ghost" onClick={() => setConfirm(true)}>Reset my progress</button>
         )}
       </div>
+      <section className="card-soft mt-5 p-4"><h2 className="m-0 text-xl">21-Day English Power Challenge</h2><p className="text-sm text-muted-foreground">Preview the curriculum while the lessons are being reviewed. Challenge progress will be separate from your existing levels.</p><Link to="/challenge" className="btn3d ghost">View challenge topics</Link></section>
       <p className="mt-3 text-sm text-muted-foreground">Progress is saved on this device. Sign in with Google to keep your stars, XP and unlocked levels on every device.</p>
     </>
   );

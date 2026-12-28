@@ -37,7 +37,8 @@ function Index() {
             <p className="bubble m-0 flex-1" aria-live="polite">{bubble}</p>
           </div>
           <div className="mt-3.5 flex flex-wrap gap-2.5">
-            <Link to="/learn" className="btn3d">Start Learning</Link>
+            <Link to="/challenge" className="btn3d">START 21-DAY ENGLISH CHALLENGE</Link>
+            <Link to="/learn" className="btn3d ghost">Start Learning</Link>
             <a className="btn3d alt" href="https://rzp.io/rzp/EnglishChallenge" target="_blank" rel="noopener noreferrer">Get Your Copy Today</a>
           </div>
         </div>

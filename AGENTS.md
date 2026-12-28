@@ -35,3 +35,5 @@ use the editor.
 - Speech (Pip voice, mic) and sounds go through src/lib/speech.ts; browser APIs only inside handlers/effects for SSR safety.
 - Dark mode = `.dark` class on <html>, set by SiteShell (system default, user override in localStorage "aw-theme").
 - Speaking answers pass via soundsLike in speech.ts (contractions expanded, 1-letter slips forgiven on 4+ letter words); late mic results are ignored per question in LessonPlayer. Why: speech engines write "I'm"/"Ria" and kept failing learners. Level answer keys are tested in src/test/levels.test.ts.
+
+- The 21-day challenge is a separate module in src/lib/challenge.ts, with exact approved topics and pure mastery/calendar/reward rules tested in src/test/challenge.test.ts; keep its progress and scoring separate from legacy levels to preserve earned progress.

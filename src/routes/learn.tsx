@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { LessonPlayer } from "@/components/LessonPlayer";
 import { AskPip } from "@/components/AskPip";
@@ -46,6 +46,10 @@ function Learn() {
           onClick={() => setProgress((s) => ({ ...s, lang: s.lang === "hi" ? "mr" : "hi" }))}>{p.lang === "hi" ? "हिन्दी" : "मराठी"} ⇄</button>
         <button type="button" className="card-soft cursor-pointer rounded-full px-3.5 py-1.5 font-black" aria-pressed={!p.mute}
           onClick={() => setProgress((s) => ({ ...s, mute: !s.mute }))}>{p.mute ? "🔇 Sound off" : "🔊 Sound on"}</button>
+      </div>
+      <div className="card-soft my-4 flex flex-wrap items-center justify-between gap-3 p-4">
+        <div><h2 className="m-0 text-lg">21-Day English Power Challenge</h2><p className="mb-0 text-sm text-muted-foreground">Preview the daily topics. Your five practice levels stay available.</p></div>
+        <Link to="/challenge" className="btn3d ghost">Explore the 21-day challenge</Link>
       </div>
       <PipChat />
       <AskPip />
