@@ -1,0 +1,18 @@
+CREATE TABLE public.pip_conversations (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, title text NOT NULL DEFAULT 'New chat' CHECK(length(title)<=100), busy_until timestamptz NOT NULL DEFAULT '1970-01-01', created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX pip_conversations_user_updated ON public.pip_conversations(user_id, updated_at DESC, id);
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.pip_conversations TO authenticated;
+GRANT ALL ON public.pip_conversations TO service_role;
+ALTER TABLE public.pip_conversations ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Own Pip conversations" ON public.pip_conversations FOR ALL TO authenticated USING(user_id=(select auth.uid())) WITH CHECK(user_id=(select auth.uid()));
+CREATE TABLE public.pip_messages (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), conversation_id uuid NOT NULL REFERENCES public.pip_conversations(id) ON DELETE CASCADE, user_id uuid NOT NULL, role text NOT NULL CHECK(role IN ('user','assistant')), content text NOT NULL CHECK(length(content)<=30000), attachment jsonb, created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX pip_messages_conversation ON public.pip_messages(conversation_id,created_at,id);
+CREATE INDEX pip_messages_user ON public.pip_messages(user_id);
+GRANT SELECT, INSERT, DELETE ON public.pip_messages TO authenticated;
+GRANT ALL ON public.pip_messages TO service_role;
+ALTER TABLE public.pip_messages ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Read own Pip messages" ON public.pip_messages FOR SELECT TO authenticated USING(user_id=(select auth.uid()));
+CREATE POLICY "Create own Pip messages" ON public.pip_messages FOR INSERT TO authenticated WITH CHECK(user_id=(select auth.uid()) AND EXISTS(SELECT 1 FROM public.pip_conversations c WHERE c.id=conversation_id AND c.user_id=(select auth.uid())));
+CREATE POLICY "Delete own Pip messages" ON public.pip_messages FOR DELETE TO authenticated USING(user_id=(select auth.uid()));
+CREATE POLICY "Upload own Pip files" ON storage.objects FOR INSERT TO authenticated WITH CHECK(bucket_id='pip-learning-files' AND (storage.foldername(name))[1]=(select auth.uid())::text);
+CREATE POLICY "Read own Pip files" ON storage.objects FOR SELECT TO authenticated USING(bucket_id='pip-learning-files' AND (storage.foldername(name))[1]=(select auth.uid())::text);
+CREATE POLICY "Delete own Pip files" ON storage.objects FOR DELETE TO authenticated USING(bucket_id='pip-learning-files' AND (storage.foldername(name))[1]=(select auth.uid())::text);

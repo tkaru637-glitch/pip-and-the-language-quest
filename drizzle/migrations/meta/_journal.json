@@ -8,6 +8,13 @@
       "when": 1797268484149,
       "tag": "0000_create_learner_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798543362110,
+      "tag": "0001_pip_private_conversations",
+      "breakpoints": true
     }
   ]
 }
